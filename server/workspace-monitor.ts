@@ -956,14 +956,10 @@ export class WorkspaceMonitor {
   ): Promise<void> {
     this.githubPoller.clearSnoozeTracking(workspaceId);
     this.githubPoller.clearBabysitTracking(workspaceId);
-    if (isPinned) {
-      try {
-        await this.paseo.workspaces.ref(workspaceId).setPinned(false);
-      } catch (error) {
-        logError(`Failed to unpin workspace ${workspaceId} on auto-settle`, error);
-      }
-    }
     const workspace = this.workspaces.get(workspaceId);
+    if (isPinned || Boolean(workspace?.pinnedAt)) {
+      return;
+    }
     const preservedTargets = this.resolvePreservedMultiTargets(workspace, state);
     const nextState: WorkspaceSidebarState = {
       ...state,
