@@ -1961,6 +1961,9 @@ async function createGitWorktreeFixture(root: string): Promise<{
   };
 }
 
+// These tests create real Git worktrees. Archive sweeps can also fetch with a 20s deadline.
+const gitWorktreeTimeoutMs = 30_000;
+
 describe("Auto-archive settled worktrees (guards & rules)", () => {
   it("enforces precheck, inactivity clock, ignored-file allowlist, terminal checks, and merged PR verification", () => {
     const baseWs: AutoArchiveWorkspaceInput = {
@@ -2234,7 +2237,7 @@ describe("Auto-archive settled worktrees (guards & rules)", () => {
     } finally {
       await rm(root, { recursive: true, force: true });
     }
-  });
+  }, gitWorktreeTimeoutMs);
 
   it("archives settled worktrees end-to-end on merged PR (ancestry & squash SHA), inactivity, and unchanged rules while enforcing all safety guards", async () => {
     const root = await mkdtemp(join(tmpdir(), "paseo-auto-archive-"));
@@ -2525,7 +2528,7 @@ describe("Auto-archive settled worktrees (guards & rules)", () => {
       globalThis.fetch = originalFetch;
       await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
     }
-  });
+  }, gitWorktreeTimeoutMs);
 
   it("short-circuits non-expired settled worktrees with zero RPCs when only inactivity auto-archive is enabled", async () => {
     const nowMs = Date.now();
@@ -9546,7 +9549,7 @@ describe("Multi-PR auto-settle & auto-archive guards", () => {
       globalThis.fetch = originalFetch;
       await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
     }
-  });
+  }, gitWorktreeTimeoutMs);
 
   it("does not settle or archive an unsnoozed multi-PR workspace after waking from partial merge until all PRs merge", async () => {
     const root = await mkdtemp(join(tmpdir(), "paseo-multi-pr-lifecycle-"));
@@ -9743,7 +9746,7 @@ describe("Multi-PR auto-settle & auto-archive guards", () => {
       globalThis.fetch = originalFetch;
       await rm(root, { recursive: true, force: true, maxRetries: 3, retryDelay: 50 });
     }
-  });
+  }, gitWorktreeTimeoutMs);
 });
 
 describe("Sidebar hover tracking across layout shifts", () => {
